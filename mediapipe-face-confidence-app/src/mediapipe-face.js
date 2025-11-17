@@ -65,20 +65,73 @@ export function processImage(model, imageElement) {
                 }
 
                 const detections = results.detections.map((det, index) => {
-                    // detection.score is usually an array [value]
-                    const rawScore = det.score ?? det.probability ?? null;
-                    let score = Array.isArray(rawScore) ? rawScore[0] : rawScore;
+                    // MediaPipe Face Detection can return scores in different formats
+                    // The minified library uses obfuscated property names like 'V' for score
+                    let score = 0;
+
+
+                    // Method 1: Obfuscated property 'V' (minified MediaPipe library)
+                    // Structure: det.V[0].ga contains the confidence score
+                    if (det.V !== undefined && Array.isArray(det.V) && det.V.length > 0) {
+                        const firstCategory = det.V[0];
+
+                        // The score is in the 'ga' property (obfuscated property name)
+                        if (typeof firstCategory === 'object' && firstCategory !== null) {
+                            if (typeof firstCategory.ga === 'number') {
+                                score = firstCategory.ga;
+                            }
+                            // Fallback: try other possible score properties
+                            else if (typeof firstCategory.score === 'number') {
+                                score = firstCategory.score;
+                            }
+                            else if (typeof firstCategory.confidence === 'number') {
+                                score = firstCategory.confidence;
+                            }
+                        }
+                        // Fallback: if V[0] is directly a number
+                        else if (typeof firstCategory === 'number') {
+                            score = firstCategory;
+                        }
+                    }
+                    // Method 2: Direct score field (array or number)
+                    else if (det.score !== undefined && det.score !== null) {
+                        score = Array.isArray(det.score) ? det.score[0] : det.score;
+                    }
+                    // Method 3: Categories array (newer API format)
+                    else if (det.categories && Array.isArray(det.categories) && det.categories.length > 0) {
+                        score = det.categories[0].score;
+                    }
+                    // Method 4: Label confidence (legacy format)
+                    else if (det.label && Array.isArray(det.label) && det.label.length > 0) {
+                        score = det.label[0];
+                    }
+                    // Method 5: Direct probability field
+                    else if (det.probability !== undefined) {
+                        score = det.probability;
+                    }
+                    // Method 6: labelConfidence field
+                    else if (det.labelConfidence !== undefined) {
+                        score = det.labelConfidence;
+                    }
 
                     // Ensure score is a valid number
                     if (typeof score !== 'number' || isNaN(score)) {
+                        console.warn(`Could not extract valid score from detection ${index}:`, det);
                         score = 0;
                     }
 
                     // keypoints are normalized (x,y) relative to image
-                    const keypoints = (det.keypoints || []).map(k => ({
+                    // MediaPipe uses 'landmarks' for the keypoints in this version
+                    let keypointData = det.landmarks ||
+                                      det.keypoints ||
+                                      (det.locationData && det.locationData.relativeKeypoints) ||
+                                      [];
+
+                    const keypoints = keypointData.map(k => ({
                         x: typeof k.x === 'number' ? k.x : 0,
                         y: typeof k.y === 'number' ? k.y : 0
                     }));
+
 
                     return { score, keypoints, index: index + 1 };
                 });

@@ -1,0 +1,38 @@
+body {
+    font-family: Arial, sans-serif;
+    background-color: #f4f4f4;
+    margin: 0;
+    padding: 20px;
+}
+
+h1 {
+    text-align: center;
+    color: #333;
+}
+
+#upload-container {
+    display: flex;
+    justify-content: center;
+    margin-bottom: 20px;
+}
+
+input[type="file"] {
+    margin-right: 10px;
+}
+
+#canvas {
+    display: block;
+    margin: 0 auto;
+    border: 1px solid #ccc;
+}
+
+#confidence-scores {
+    margin-top: 20px;
+    text-align: center;
+}
+
+.score {
+    margin: 5px 0;
+    font-size: 18px;
+    color: #555;
+}

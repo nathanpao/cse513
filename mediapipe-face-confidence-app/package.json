@@ -8,8 +8,6 @@
     "build": "webpack"
   },
   "dependencies": {
-    "@mediapipe/face_detection": "^0.3.162",
-    "canvas": "^2.8.0",
     "live-server": "^1.2.1"
   },
   "devDependencies": {
