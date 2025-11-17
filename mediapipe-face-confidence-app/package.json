@@ -1,0 +1,21 @@
+{
+  "name": "mediapipe-face-confidence-app",
+  "version": "1.0.0",
+  "description": "A simple web application that uses MediaPipe to detect faces in an image and return confidence scores.",
+  "main": "src/main.js",
+  "scripts": {
+    "start": "live-server public",
+    "build": "webpack"
+  },
+  "dependencies": {
+    "@mediapipe/face_detection": "^0.3.162",
+    "canvas": "^2.8.0",
+    "live-server": "^1.2.1"
+  },
+  "devDependencies": {
+    "webpack": "^5.64.4",
+    "webpack-cli": "^4.9.1"
+  },
+  "author": "",
+  "license": "ISC"
+}
